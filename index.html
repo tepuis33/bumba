@@ -1,0 +1,1328 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>건설안전 HUB - 안전관리자 개인 홈페이지</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Noto Sans KR & Montserrat) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .logo-font {
+      font-family: 'Montserrat', sans-serif;
+    }
+    /* Smooth transitions */
+    .transition-all-300 {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    /* Custom scrollbar for clean UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex flex-col transition-all-300 pb-16 md:pb-0">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="custom-toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-yellow-400 border border-yellow-400/30 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
+    <div class="bg-yellow-400 text-slate-900 p-1.5 rounded-lg">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+    <div>
+      <p id="toast-msg" class="font-bold text-sm text-white">알림 메시지</p>
+    </div>
+  </div>
+
+  <!-- ==================== TOP SLOGAN & CHECKLIST PROGRESS BANNER ==================== -->
+  <div class="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-900 px-4 py-3 shadow-md z-40">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-center md:text-left">
+        <span class="bg-slate-950 text-yellow-400 text-[10px] font-black px-2.5 py-1 rounded-full animate-pulse uppercase tracking-wider">
+          Daily Slogan
+        </span>
+        <p class="font-black text-xs sm:text-sm tracking-tight text-slate-950">
+          🚨 "설마하는 방심속에 다가오는 재해 있고, 확인하는 주의속에 보장되는 안전 있다!"
+        </p>
+      </div>
+      <!-- 일일 점검 진행도 미니 배너 -->
+      <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
+        <span class="text-xs font-black text-slate-900">당일 안전점검 완료율:</span>
+        <div class="w-28 sm:w-36 bg-slate-950/20 h-2.5 rounded-full overflow-hidden p-[2px]">
+          <div id="top-progress-bar" class="bg-slate-950 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <span id="top-progress-percent" class="text-xs font-black text-slate-950">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      
+      <!-- LOGO -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="changeTab('profile')">
+        <div class="bg-yellow-400 text-slate-950 p-2.5 rounded-xl font-black flex items-center justify-center shadow-lg transition-transform hover:scale-105">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-black tracking-wider text-white logo-font">
+            SAFETY<span class="text-yellow-400">HUB</span>
+          </h1>
+          <p class="text-[9px] text-slate-400 tracking-widest font-bold uppercase">Safety Management Hub</p>
+        </div>
+      </div>
+
+      <!-- DESKTOP NAVIGATION -->
+      <nav class="hidden md:flex items-center space-x-1">
+        <button id="tab-btn-profile" onclick="changeTab('profile')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all bg-yellow-400 text-slate-950 shadow-md">
+          <span>👤</span> 프로필 포트폴리오
+        </button>
+        <button id="tab-btn-laws" onclick="changeTab('laws')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+          <span>⚖️</span> 안전법령실무
+        </button>
+        <button id="tab-btn-shared" onclick="changeTab('shared')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+          <span>📂</span> 실무자료공유
+        </button>
+        <button id="tab-btn-free" onclick="changeTab('free')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+          <span>💬</span> 안전소통수다방
+        </button>
+      </nav>
+
+      <!-- USER LIVE CARD -->
+      <div class="flex items-center gap-2 text-xs bg-slate-800/60 px-3 py-1.5 rounded-full border border-slate-700/50">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-ping"></span>
+        <span class="font-bold text-slate-300"><span id="top-user-name">홍길동</span> 관리자</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      
+      <!-- ==================== LEFT SIDEBAR ==================== -->
+      <aside class="space-y-6 lg:col-span-1">
+        
+        <!-- SIDEBAR PROFILE CARD -->
+        <div class="bg-slate-900 text-white rounded-3xl p-6 shadow-xl border border-slate-800 overflow-hidden relative">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-yellow-400/5 rounded-full -mr-8 -mt-8 blur-2xl"></div>
+          
+          <div class="flex flex-col items-center text-center">
+            <!-- Avatar -->
+            <div id="side-avatar-box" class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 border-2 border-yellow-300/50 flex items-center justify-center text-3xl font-black text-slate-950 mb-4 shadow-xl">
+              홍
+            </div>
+            <h2 id="side-username" class="text-xl font-black tracking-tight text-white">홍길동</h2>
+            <span id="side-userrole" class="text-[10px] text-yellow-400 font-extrabold mt-1.5 bg-yellow-400/10 px-3 py-1 rounded-full border border-yellow-400/20 uppercase tracking-wider">
+              수석 안전보건관리책임자 (CSO)
+            </span>
+            <p id="side-philosophy" class="text-xs text-slate-400 mt-4 italic leading-relaxed px-1">
+              "안전은 타협할 수 없는 최고의 가치이자 권리입니다."
+            </p>
+          </div>
+
+          <div class="border-t border-slate-800 my-5 pt-5 text-xs space-y-3 text-slate-300">
+            <div class="flex items-center gap-3">
+              <span class="text-slate-500 text-sm">✉️</span>
+              <span id="side-useremail" class="break-all font-medium">safety.hong@example.com</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-slate-500 text-sm">📞</span>
+              <span id="side-userphone" class="font-medium">010-1234-5678</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-slate-500 text-sm">📍</span>
+              <span id="side-userlocation" class="font-medium">서울특별시 강남구</span>
+            </div>
+          </div>
+
+          <button onclick="changeTab('profile'); focusEditProfile();" class="w-full mt-2 bg-slate-800 hover:bg-slate-700 hover:text-white text-slate-300 text-xs font-black py-3 px-4 rounded-xl border border-slate-700/50 transition-all-300 shadow">
+            프로필 정보 수정하기
+          </button>
+        </div>
+
+        <!-- SAFETY DAILY CHECKLIST -->
+        <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-black text-slate-900 text-xs sm:text-sm flex items-center gap-2">
+              <span class="p-1.5 bg-amber-100 text-amber-600 rounded-lg">📋</span>
+              일일 안전업무 체크리스트
+            </h3>
+            <span class="text-[9px] font-black text-slate-400 tracking-wider uppercase">Routine</span>
+          </div>
+
+          <div class="space-y-3.5" id="checklist-dom-list">
+            <!-- Dynamic checklists load here -->
+          </div>
+
+          <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span class="font-bold">완료 현황</span>
+            <span id="checklist-score" class="font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">0 / 5 개 완료</span>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- ==================== RIGHT CONTENT PANELS ==================== -->
+      <section class="lg:col-span-3 space-y-6">
+
+        <!-- ==================== TAB 1: PROFILE ==================== -->
+        <div id="view-profile" class="tab-content-panel space-y-6">
+          
+          <!-- Banner 소개 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-2 h-full bg-yellow-400"></div>
+            <div class="flex flex-col md:flex-row justify-between items-start gap-4">
+              <div>
+                <span class="bg-amber-100 text-amber-850 text-[10px] font-black px-3 py-1 rounded-full border border-amber-200 uppercase tracking-widest">
+                  Licensed Professional
+                </span>
+                <h3 id="profile-banner-title" class="text-2xl sm:text-3xl font-black text-slate-950 mt-3 tracking-tight leading-tight">
+                  15년 경력의 베테랑 건설안전 전문가
+                </h3>
+                <p class="text-slate-600 mt-2.5 text-sm sm:text-base leading-relaxed">
+                  안녕하세요! <span id="profile-banner-loc" class="font-bold text-slate-900">서울특별시 강남구</span>를 기점으로 활동 중인 안전보건책임자 <strong id="profile-banner-name" class="text-slate-950">홍길동</strong>입니다. 법적 위험성평가 수립 및 근로자 참여형 안전보건 체계를 구축하고 있습니다.
+                </p>
+              </div>
+              <button onclick="toggleProfileEditForm(true)" class="bg-slate-950 hover:bg-slate-800 text-white font-black text-xs py-3 px-5 rounded-2xl transition-all-300 shadow-md flex-shrink-0 flex items-center gap-1.5">
+                <span>✏️</span> 프로필 카드 편집
+              </button>
+            </div>
+
+            <div class="mt-6 bg-slate-50 rounded-2xl p-4.5 border border-slate-100">
+              <h4 class="font-black text-slate-900 text-xs sm:text-sm flex items-center gap-2">
+                <span class="text-amber-500">🛡️</span> 건설안전 신조 및 철학
+              </h4>
+              <p id="profile-banner-phil" class="text-slate-600 text-xs sm:text-sm mt-2.5 leading-relaxed font-medium italic">
+                "안전은 타협할 수 없는 최고의 가치이자, 모든 근로자가 건강하게 퇴근하는 권리를 보장하는 것입니다. 시스템화된 안전 관리와 소통 중심의 TBM 활성화를 통해 무재해 현장을 만들어 갑니다."
+              </p>
+            </div>
+          </div>
+
+          <!-- PROFILE EDIT MODAL/FORM (Toggle) -->
+          <div id="profile-edit-block" class="hidden bg-yellow-50/40 rounded-3xl p-6 border-2 border-yellow-400 shadow-xl space-y-6">
+            <div class="flex justify-between items-center pb-4 border-b border-yellow-200">
+              <h3 class="text-base sm:text-lg font-black text-slate-950 flex items-center gap-2">
+                <span>🔧</span> 프로필 정보 즉시 편집기
+              </h3>
+              <div class="flex gap-2">
+                <button onclick="toggleProfileEditForm(false)" class="bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs py-2 px-4 rounded-xl border border-slate-300 transition shadow-sm">
+                  취소
+                </button>
+                <button onclick="submitProfileEdit()" class="bg-yellow-400 hover:bg-yellow-500 text-slate-950 font-black text-xs py-2 px-4 rounded-xl transition shadow-md">
+                  저장 및 갱신
+                </button>
+              </div>
+            </div>
+
+            <!-- Inputs -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4.5">
+              <div>
+                <label class="block text-xs font-black text-slate-700 mb-1">성명</label>
+                <input type="text" id="edit-name" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent">
+              </div>
+              <div>
+                <label class="block text-xs font-black text-slate-700 mb-1">직책 / 직함</label>
+                <input type="text" id="edit-role" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-black text-slate-700 mb-1">한줄 캐치프레이즈</label>
+                <input type="text" id="edit-title" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent">
+              </div>
+              <div>
+                <label class="block text-xs font-black text-slate-700 mb-1">이메일 주소</label>
+                <input type="email" id="edit-email" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent">
+              </div>
+              <div>
+                <label class="block text-xs font-black text-slate-700 mb-1">연락처 번호</label>
+                <input type="text" id="edit-phone" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent">
+              </div>
+              <div>
+                <label class="block text-xs font-black text-slate-700 mb-1">상주 활동지</label>
+                <input type="text" id="edit-location" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-black text-slate-700 mb-1">상세 안전 신조 및 철학</label>
+                <textarea id="edit-philosophy" rows="3" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent"></textarea>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-black text-slate-700 mb-1">보유 기술 및 키워드 (쉼표 ','로 구분하여 다중입력)</label>
+                <input type="text" id="edit-skills" placeholder="위험성평가, 중대재해관리, TBM운영" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent">
+              </div>
+            </div>
+          </div>
+
+          <!-- 역량 태그 및 면허사항 그리드 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- 역량 태그 -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 md:col-span-1">
+              <h4 class="font-black text-slate-900 text-xs sm:text-sm mb-4 flex items-center gap-2">
+                <span class="p-1.5 bg-yellow-100 text-yellow-800 rounded-lg font-black text-[10px]">CORE</span>
+                전문 핵심 역량
+              </h4>
+              <div class="flex flex-wrap gap-2" id="profile-skills-box">
+                <!-- Javascript Injection -->
+              </div>
+            </div>
+
+            <!-- 자격면허 목록 -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 md:col-span-2">
+              <h4 class="font-black text-slate-900 text-xs sm:text-sm mb-4 flex items-center gap-2">
+                <span class="p-1.5 bg-emerald-100 text-emerald-800 rounded-lg font-black text-[10px]">LIC</span>
+                보유 공인 자격증 및 면허
+              </h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="profile-certs-box">
+                <!-- Javascript Injection -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 프로젝트 현장 이력 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80">
+            <h4 class="font-black text-slate-900 text-sm sm:text-base mb-6 flex items-center gap-2">
+              <span class="p-1.5 bg-blue-100 text-blue-800 rounded-lg font-black text-[10px]">HIST</span>
+              수행 공사 및 안전관리 실무 이력
+            </h4>
+            <div class="relative border-l-2 border-slate-200 pl-6 ml-3.5 space-y-8" id="profile-timeline-box">
+              <!-- Javascript Injection -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ==================== TAB 2: LAWS (법령) ==================== -->
+        <div id="view-laws" class="tab-content-panel hidden space-y-6">
+          
+          <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+              <div>
+                <h3 class="text-xl font-black text-slate-950">건설안전 핵심 법령 요약 가이드</h3>
+                <p class="text-xs text-slate-500 mt-1">중대재해처벌법 및 도급 관련 의무 사항을 한눈에 식별하고 상시 모니터링할 수 있는 가이드라인입니다.</p>
+              </div>
+              
+              <!-- Category Filters -->
+              <div class="flex flex-wrap gap-1.5" id="law-filter-container">
+                <button onclick="filterLawCat('전체')" class="law-filter-btn text-xs font-black px-3.5 py-2 rounded-xl border transition-all duration-300 bg-slate-950 text-yellow-400 border-slate-950 shadow-md">전체</button>
+                <button onclick="filterLawCat('중대재해')" class="law-filter-btn text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all duration-300">중대재해</button>
+                <button onclick="filterLawCat('산업안전')" class="law-filter-btn text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all duration-300">산업안전</button>
+                <button onclick="filterLawCat('도급사업')" class="law-filter-btn text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all duration-300">도급사업</button>
+                <button onclick="filterLawCat('건설진흥')" class="law-filter-btn text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all duration-300">건설진흥</button>
+              </div>
+            </div>
+
+            <!-- Search box -->
+            <div class="relative">
+              <input type="text" id="law-search" oninput="triggerLawSearch()" placeholder="법률 핵심어 및 조항(예: 위험성평가, CSO, 점검)을 실시간 검색하세요..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 pl-11 pr-4 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:bg-white transition-all">
+              <div class="absolute left-4 top-4 text-slate-400">
+                🔍
+              </div>
+            </div>
+          </div>
+
+          <!-- Laws list -->
+          <div class="space-y-4" id="laws-results-box">
+            <!-- Dynamic list rendering -->
+          </div>
+
+        </div>
+
+        <!-- ==================== TAB 3: SHARED BOARD ==================== -->
+        <div id="view-shared" class="tab-content-panel hidden space-y-6">
+          
+          <!-- Shared Board Main List View -->
+          <div id="shared-main-view" class="space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <h3 class="text-xl font-black text-slate-950">현장 실무 서식 및 안전 자료실</h3>
+                <p class="text-xs text-slate-500 mt-1">현장 안전관리 활동에 필수적인 검증 서식, 안전교육 피피티 자료를 원클릭 공유하고 관리하는 공간입니다.</p>
+              </div>
+              <button onclick="toggleSharedForm(true)" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs py-3.5 px-6 rounded-2xl transition-all duration-300 shadow-md flex items-center gap-2">
+                <span>➕</span> 새 자료 업로드
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="shared-list-box">
+              <!-- JS injection -->
+            </div>
+          </div>
+
+          <!-- Detail View -->
+          <div id="shared-detail-view" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80 space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+              <button onclick="closeSharedDetail()" class="text-xs font-black text-slate-500 hover:text-slate-950 flex items-center gap-1.5">
+                <span>←</span> 자료 목록으로 이동
+              </button>
+              <span id="shared-det-cat" class="bg-amber-100 text-amber-850 text-[10px] font-black px-2.5 py-1 rounded-full border border-amber-200">
+                카테고리
+              </span>
+            </div>
+
+            <div>
+              <h3 id="shared-det-title" class="text-xl sm:text-2xl font-black text-slate-950">자료 제목</h3>
+              <div class="flex items-center gap-4 mt-2.5 text-xs text-slate-500">
+                <span>작성일자: <strong id="shared-det-date" class="text-slate-700"></strong></span>
+                <span>•</span>
+                <span>작성자: <strong id="shared-det-author" class="text-slate-700"></strong></span>
+                <span>•</span>
+                <span>가상 다운로드수: <strong id="shared-det-downloads" class="text-slate-850">0</strong>회</span>
+              </div>
+            </div>
+
+            <div id="shared-det-content" class="bg-slate-50 p-5 rounded-2xl border border-slate-100 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap font-medium">
+              상세 설명
+            </div>
+
+            <div class="bg-yellow-50/50 rounded-2xl p-4.5 border border-yellow-200/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="text-center sm:text-left">
+                <h4 class="text-xs font-black text-slate-900">현장 즉시 전파용 실무 자료 묶음</h4>
+                <p class="text-[10.5px] text-slate-500 mt-1">본 자료는 안전관리자 및 대행 위원회의 확인 승인을 마친 문서 가상 패키지입니다.</p>
+              </div>
+              <button id="shared-det-dl-btn" class="w-full sm:w-auto bg-slate-950 hover:bg-slate-800 text-white font-black text-xs py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition shadow">
+                🎁 실무 패키지 다운로드 (가상)
+              </button>
+            </div>
+          </div>
+
+          <!-- Upload Form -->
+          <div id="shared-upload-view" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80 space-y-5">
+            <h3 class="text-lg font-black text-slate-950 pb-2 border-b border-slate-100">새 자료 업로드</h3>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4.5">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-black text-slate-700 mb-1.5">문서 자료제목</label>
+                <input type="text" id="add-sh-title" placeholder="예) [서식] 겨울철 콘크리트 타설 안전성 자가 진단표" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-black text-slate-700 mb-1.5">구분 카테고리</label>
+                <select id="add-sh-cat" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                  <option value="서식자료">서식자료 (Excel, HWP)</option>
+                  <option value="교육자료">교육자료 (PPT, PDF)</option>
+                  <option value="가이드북">가이드북 및 매뉴얼</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-black text-slate-700 mb-1.5">요약 가이드 문구</label>
+                <input type="text" id="add-sh-desc" placeholder="리스트에 노출될 수 있도록 내용물을 핵심 요약하여 설명해주세요." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-black text-slate-700 mb-1.5">상세 적용안 및 전파 안내</label>
+                <textarea id="add-sh-content" rows="6" placeholder="자료에 속해있는 구체적 내용물 명시와 함께, 현장 점검 소장 및 관리자들이 어떻게 실무에 배포해야 하는지 팁을 기술해주세요." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"></textarea>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button onclick="toggleSharedForm(false)" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs py-2.5 px-5 rounded-xl transition">취소</button>
+              <button onclick="submitSharedPost()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs py-2.5 px-5 rounded-xl transition shadow-md">자료 등록하기</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ==================== TAB 4: FREE BOARD ==================== -->
+        <div id="view-free" class="tab-content-panel hidden space-y-6">
+          
+          <!-- Free board main list -->
+          <div id="free-main-view" class="space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <h3 class="text-xl font-black text-slate-950">건설안전소통 & 정보 수다방</h3>
+                <p class="text-xs text-slate-500 mt-1">현장에서 땀 흘리며 겪는 희로애락, 애로사항, 소소한 칭찬 소식을 자유롭게 주고받는 소통방입니다.</p>
+              </div>
+              <button onclick="toggleFreeForm(true)" class="bg-slate-950 hover:bg-slate-800 text-white font-black text-xs py-3.5 px-6 rounded-2xl transition shadow flex items-center gap-2">
+                <span>📝</span> 자유 소통 글쓰기
+              </button>
+            </div>
+
+            <div class="space-y-4" id="free-list-box">
+              <!-- JS integration -->
+            </div>
+          </div>
+
+          <!-- Free board detail & comments -->
+          <div id="free-detail-view" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80 space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+              <button onclick="closeFreeDetail()" class="text-xs font-black text-slate-500 hover:text-slate-950 flex items-center gap-1.5">
+                <span>←</span> 소통글 목록으로 복귀
+              </button>
+              <span id="free-det-date" class="text-xs text-slate-400">일자</span>
+            </div>
+
+            <div>
+              <h3 id="free-det-title" class="text-xl sm:text-2xl font-black text-slate-950 leading-snug">수다 제목</h3>
+              <div class="flex items-center gap-3 mt-2 text-xs text-slate-500">
+                <span>작성자: <strong id="free-det-author" class="text-slate-800"></strong></span>
+                <span>•</span>
+                <button id="free-det-like-btn" class="text-slate-600 hover:text-rose-500 font-bold transition flex items-center gap-1">
+                  ❤️ 따뜻한 공감 (<span id="free-det-likes">0</span>)
+                </button>
+              </div>
+            </div>
+
+            <div id="free-det-content" class="text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-wrap py-2 font-medium">
+              본문 수다 내용
+            </div>
+
+            <!-- Comment Container -->
+            <div class="border-t border-slate-100 pt-6 space-y-4">
+              <h4 class="font-black text-slate-900 text-xs sm:text-sm flex items-center gap-1.5">
+                <span>💬</span> 댓글 피드백 (<span id="free-det-comment-count">0</span>)
+              </h4>
+
+              <div class="space-y-3" id="free-det-comments-container">
+                <!-- Comments list -->
+              </div>
+
+              <!-- Comment Form -->
+              <div class="flex gap-2 pt-2">
+                <input type="text" id="comment-add-input" placeholder="현장 동료에게 조언이나 격려의 한마디 댓글을 건네보세요..." class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs sm:text-sm flex-grow focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:bg-white transition">
+                <button onclick="submitComment()" class="bg-slate-950 hover:bg-slate-800 text-white font-black text-xs sm:text-sm px-5 rounded-xl transition">
+                  댓글달기
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Free board upload form -->
+          <div id="free-upload-view" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80 space-y-4">
+            <h3 class="text-lg font-black text-slate-950 pb-2 border-b border-slate-100">수다/고민 올리기</h3>
+            
+            <div class="grid grid-cols-1 gap-4.5">
+              <div>
+                <label class="block text-xs font-black text-slate-700 mb-1.5">작성 닉네임</label>
+                <input type="text" id="add-fr-author" value="현장안전관리맨" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-yellow-400">
+              </div>
+              <div>
+                <label class="block text-xs font-black text-slate-700 mb-1.5">소통글 제목</label>
+                <input type="text" id="add-fr-title" placeholder="글 제목을 간략히 적어주세요." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400">
+              </div>
+              <div>
+                <label class="block text-xs font-black text-slate-700 mb-1.5">글 내용</label>
+                <textarea id="add-fr-content" rows="6" placeholder="다른 현장 소장님, 안전대리인분들과 활발한 교류를 위해 내용을 상세히 적어주세요." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-yellow-400"></textarea>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button onclick="toggleFreeForm(false)" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs py-2.5 px-5 rounded-xl transition">취소</button>
+              <button onclick="submitFreePost()" class="bg-slate-950 hover:bg-slate-800 text-white font-black text-xs py-2.5 px-5 rounded-xl transition shadow-md">글 올리기</button>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== MOBILE NAVIGATION (BOTTOM BAR) ==================== -->
+  <div class="md:hidden bg-slate-900 border-t border-slate-800 fixed bottom-0 left-0 right-0 z-40 grid grid-cols-4 shadow-xl">
+    <button onclick="changeTab('profile')" id="m-tab-profile" class="flex flex-col items-center justify-center py-3 text-yellow-400 transition-all duration-300">
+      <span class="text-lg">👤</span>
+      <span class="text-[9px] font-black mt-0.5">프로필</span>
+    </button>
+    <button onclick="changeTab('laws')" id="m-tab-laws" class="flex flex-col items-center justify-center py-3 text-slate-400 transition-all duration-300">
+      <span class="text-lg">⚖️</span>
+      <span class="text-[9px] font-black mt-0.5">법령실무</span>
+    </button>
+    <button onclick="changeTab('shared')" id="m-tab-shared" class="flex flex-col items-center justify-center py-3 text-slate-400 transition-all duration-300">
+      <span class="text-lg">📂</span>
+      <span class="text-[9px] font-black mt-0.5">자료실</span>
+    </button>
+    <button onclick="changeTab('free')" id="m-tab-free" class="flex flex-col items-center justify-center py-3 text-slate-400 transition-all duration-300">
+      <span class="text-lg">💬</span>
+      <span class="text-[9px] font-black mt-0.5">소통수다</span>
+    </button>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 py-8 text-xs text-center mt-auto pb-24 md:pb-8">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="font-bold text-sm text-white mb-2">🚧 건설안전HUB - 무재해 현장을 향한 한걸음</p>
+      <p class="mb-4">본 포틀리오 및 홈페이지는 건설안전관리자들의 실무 보강을 위해 최적화 설계된 가상 프로토타입 포털입니다.</p>
+      <div class="flex justify-center gap-6 text-[11px] mb-4 font-bold">
+        <span class="hover:text-yellow-400 cursor-pointer" onclick="changeTab('profile')">포트폴리오</span>
+        <span>|</span>
+        <span class="hover:text-yellow-400 cursor-pointer" onclick="changeTab('laws')">법령실무</span>
+        <span>|</span>
+        <span class="hover:text-yellow-400 cursor-pointer" onclick="changeTab('shared')">자료실</span>
+        <span>|</span>
+        <span class="hover:text-yellow-400 cursor-pointer" onclick="changeTab('free')">수다방</span>
+      </div>
+      <p class="text-[10px] text-slate-600">Copyright &copy; 2026 건설안전HUB. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+
+  <!-- ==================== LOGIC JAVASCRIPT ==================== -->
+  <script>
+    // --- STATE DATA ---
+
+    let profileState = {
+      name: "홍길동",
+      title: "15년 경력의 베테랑 건설안전 전문가",
+      role: "수석 안전보건관리책임자 (CSO)",
+      email: "safety.hong@example.com",
+      phone: "010-1234-5678",
+      location: "서울특별시 강남구",
+      philosophy: "안전은 타협할 수 없는 최고의 가치이자, 모든 근로자가 건강하게 퇴근하는 권리를 보장하는 것입니다. 시스템화된 안전 관리와 소통 중심의 TBM 활성화를 통해 무재해 현장을 만들어 갑니다.",
+      skills: ["위험성평가 (RA)", "중대재해대응", "TBM 운영 및 활성화", "KOSHA-MS", "안전보건교육", "유해위험방지계획"],
+      certifications: [
+        { name: "산업안전지도사 (건설안전분야)", issuer: "고용노동부" },
+        { name: "건설안전기사", issuer: "한국산업인력공단" },
+        { name: "소방설비기사 (기계분야)", issuer: "한국산업인력공단" },
+        { name: "KOSHA-MS 내부심사원", issuer: "한국산업안전보건공단" }
+      ],
+      careers: [
+        { period: "2022 - 현재", company: "대한건설 (주)", project: "랜드마크 빌딩 신축공사 현장 (CSO)", task: "안전보건경영시스템 구축 및 중대재해처벌법 대응 체계 수립, 위험성평가 총괄" },
+        { period: "2018 - 2022", company: "한국엔지니어링", project: "고속도로 제O공구 건설공사", task: "터널 및 교량 고위험 공종 집중 안전 관리, TBM 우수 현장 선정" },
+        { period: "2012 - 2018", company: "미래종합건설", project: "아파트 단지 신축공사 (안전과장)", task: "근로자 안전 교육, 유해·위험방지계획서 작성 및 이행 관리, 현장 정기 점검" }
+      ]
+    };
+
+    let lawsData = [
+      {
+        id: 1,
+        title: "중대재해 처벌 등에 관한 법률 (중대재해처벌법)",
+        category: "중대재해",
+        summary: "사업주 또는 경영책임자등의 안전 및 보건 확보의무를 규정하고, 의무 위반으로 중대산업재해가 발생한 경우 처벌을 강화함.",
+        keyPoints: [
+          "안전보건관리체계의 구축 및 이행 조치",
+          "재해 발생 시 재발방지 대책의 수립 및 이행 조치",
+          "관계 법령에 따른 안전·보건 관계 의무 이행 조치",
+          "안전·보건 관계 법령에 따른 관리상의 긴급 조치"
+        ]
+      },
+      {
+        id: 2,
+        title: "산업안전보건법 제36조 (위험성평가)",
+        category: "산업안전",
+        summary: "사업주는 건설물, 기계·기구, 설비, 원재료, 가스, 증기, 분진, 근로자의 작업행동 또는 그 밖의 업무로 인한 유해·위험요인을 찾아내어 위험성 수준을 평가하고 조치를 취해야 함.",
+        keyPoints: [
+          "근로자를 위험성평가 전 과정에 참여시킬 것 (TBM 연계 필수)",
+          "평가 결과 및 조치 사항을 기록 및 보존 (3년간)",
+          "수시평가 및 정기평가 시행 (매년 1회 이상)",
+          "상시적인 위험성평가 프로세스 도입 지원"
+        ]
+      },
+      {
+        id: 3,
+        title: "산업안전보건법 제64조 (도급인의 안전조치)",
+        category: "도급사업",
+        summary: "관계수급인 근로자가 도급인의 사업장에서 작업을 할 때 발생할 수 있는 산업재해를 예방하기 위한 조치 의무.",
+        keyPoints: [
+          "도급인과 수급인을 구성원으로 하는 안전·보건에 관한 협의체 구성 및 운영 (매월 1회)",
+          "작업장 순회점검 (건설업의 경우 2일에 1회 이상)",
+          "수급인이 실시하는 근로자 안전보건교육을 위한 장소 지원 및 자료 제공",
+          "경보체계 운영 및 대피방법 등 훈련"
+        ]
+      },
+      {
+        id: 4,
+        title: "건설기술 진흥법 제62조 (건설공사의 안전관리)",
+        category: "건설진흥",
+        summary: "건설공사의 안전관리를 위하여 건설공사 안전관리계획 수립, 안전점검 시행 및 인접 구조물 안전 확보 방안 등을 규정.",
+        keyPoints: [
+          "착공 전 발주청 또는 인허가기관의 장에게 안전관리계획서 제출 및 승인",
+          "안전점검 전문기관에 의한 정기 안전점검 의뢰 시행",
+          "지하 10미터 이상 굴착, 10층 이상 건축물 등 대상 공사 확인 필수",
+          "건설사고 발생 시 즉시 국토교통부 건설공사 안전관리 종합정보망(CSI)에 신고"
+        ]
+      }
+    ];
+
+    let sharedPosts = [
+      {
+        id: 1,
+        title: "[서식] 2026년 최신 위험성평가표 표준 양식 (엑셀)",
+        author: "홍길동",
+        date: "2026-06-10",
+        category: "서식자료",
+        downloads: 124,
+        description: "중대재해처벌법 및 위험성평가 고시 지침을 완벽 반영한 스마트 엑셀 템플릿입니다. 상시평가 및 3단계 판단법 시트가 연동되어 있습니다.",
+        content: "현장에서 즉각적으로 사용할 수 있는 위험성평가 표준 양식입니다.\n\n기계, 전기, 가설공사 등 공종별로 미리 정리된 라이브러리 시트가 포함되어 있어 초보자도 손쉽게 원클릭 작성이 가능합니다.\n\n다운로드하여 현장 환경과 실정에 맞게 커스텀하여 적용하십시오."
+      },
+      {
+        id: 2,
+        title: "[교육] 겨울철/동절기 한파 대비 근로자 안전교육 자료 (PPT)",
+        author: "김안전",
+        date: "2026-05-24",
+        category: "교육자료",
+        downloads: 89,
+        description: "동절기 건설현장에서 발생할 수 있는 한랭질환(동상, 저체온증), 가설구조물 붕괴 위험 예방을 위한 실무 슬라이드 교육 자료입니다.",
+        content: "동절기 현장 관리자와 작업반장님들이 매일 아침 TBM 10분 안전 조회 시간에 간단하게 브리핑하기 최적화되도록 실제 고화질 재해 사례 중심의 이미지 카드로 슬라이드를 구성했습니다."
+      },
+      {
+        id: 3,
+        title: "[가이드] 일일 TBM(작업 전 안전점검회의) 활성화 매뉴얼 및 현장 우수 사례",
+        author: "박공무",
+        date: "2026-04-12",
+        category: "가이드북",
+        downloads: 156,
+        description: "안전보건공단 가이드를 기반으로 실제 현장에서 즉각 도입 가능한 4단계 TBM 구체적 실천 요령이 담긴 가이드북입니다.",
+        content: "형식적이고 딱딱한 대답 중심의 TBM에서 완전히 탈피하여, 신규 근로자들도 쉽게 참여할 수 있도록 4단계 핵심 지문 및 리더십 소양에 대해 정립된 가이드북 실전 문서 원본입니다."
+      }
+    ];
+
+    let freePosts = [
+      {
+        id: 1,
+        title: "오늘 현장 노동부 불시점검 나왔는데 다행히 시정조치 없이 끝났습니다!",
+        content: "아침부터 가슴 졸이고 점검 구역 같이 돌았는데, 평소 반장님들과 함께 안전 가설재 흔들림과 발판 결속 유격을 철저히 모니터링하고 가상 TBM 훈련도 한 덕에 별다른 큰 결함 없이 웃으며 끝났네요. 역시 실전 안전이 최고의 대응인 것 같습니다. 전국의 소장님, 대리님들 모두 안전제일입니다!",
+        author: "안전고수",
+        date: "2026-06-11",
+        likes: 18,
+        comments: [
+          { author: "정안전", date: "2026-06-11", text: "정말 축하드립니다! 가설 안전이 제일 힘든데 대단하세요." },
+          { author: "홍길동", date: "2026-06-11", text: "고생 많으셨습니다. 타 산재 예방 현장의 완벽한 롤모델이네요." }
+        ]
+      },
+      {
+        id: 2,
+        title: "신규 수급 근로자 안전화 미착용 시 대응 노하우 궁금합니다.",
+        content: "날이 더워지니까 자잘한 청소나 간단 자재 정돈 작업 시에 일반 스니커즈를 슬쩍 신고 작업에 들어오시는 수급업체 팀원분들이 가끔 보여요. 좋게 달래보아도 불편하다는 핑계를 대시는데 원칙대로 바로 레드카드 당일 퇴출을 해야 할지, 유용한 관리 팁이 있을까요?",
+        author: "초보안전원",
+        date: "2026-06-08",
+        likes: 12,
+        comments: [
+          { author: "현장호랑이", date: "2026-06-08", text: "타협하는 순간 안전 질서 전체가 도미노처럼 붕괴됩니다. 1차 엄중 경고 서명 후, 2차 적발 즉시 퇴출이 오히려 전체 근로자를 건강히 지키는 길입니다." }
+        ]
+      }
+    ];
+
+    let checklistData = [
+      { id: 1, text: "금일 고위험 작업(고소, 양중) 사전 작업허가서(PTW) 확인 완료", checked: false },
+      { id: 2, text: "현장 전 구역 개인보호구(안전모, 안전화 등) 밀착 실태 순회 점검", checked: false },
+      { id: 3, text: "조회 TBM 시 위험성평가 결과 전파 및 당일 작업 근로자 수렴", checked: false },
+      { id: 4, text: "가설 통로 및 비계 발판의 고정 유격 상태 육안 감리 체크", checked: false },
+      { id: 5, text: "용접 작업 현장 임시 소화기 비치 및 가연성 자재 구획 격리 확인", checked: false }
+    ];
+
+    let activeTab = 'profile';
+    let activeLawCategory = '전체';
+    let currentSharedDetailPost = null;
+    let currentFreeDetailPost = null;
+
+    // --- TOAST FUNCTION ---
+    function triggerToast(message) {
+      const toast = document.getElementById('custom-toast');
+      const toastText = document.getElementById('toast-msg');
+      toastText.innerText = message;
+      
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+
+    // --- TAB SWAPPER ---
+    function changeTab(tabName) {
+      activeTab = tabName;
+
+      // Toggle main panels
+      document.querySelectorAll('.tab-content-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      // Desktop Nav visual focus
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-yellow-400', 'text-slate-950', 'shadow-md');
+        btn.classList.add('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+        activeBtn.classList.add('bg-yellow-400', 'text-slate-950', 'shadow-md');
+      }
+
+      // Mobile Nav visual focus
+      document.querySelectorAll('[id^="m-tab-"]').forEach(btn => {
+        btn.classList.remove('text-yellow-400');
+        btn.classList.add('text-slate-400');
+      });
+      const activeMobileBtn = document.getElementById(`m-tab-${tabName}`);
+      if (activeMobileBtn) {
+        activeMobileBtn.classList.remove('text-slate-400');
+        activeMobileBtn.classList.add('text-yellow-400');
+      }
+
+      // Automatically reset edit, upload blocks and inner details on tab shift
+      toggleProfileEditForm(false);
+      toggleSharedForm(false);
+      closeSharedDetail();
+      toggleFreeForm(false);
+      closeFreeDetail();
+    }
+
+    // --- CHECKLIST CORE ---
+    function renderChecklist() {
+      const listContainer = document.getElementById('checklist-dom-list');
+      listContainer.innerHTML = '';
+
+      checklistData.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'flex items-start gap-3 cursor-pointer group';
+        div.onclick = () => toggleCheck(item.id);
+
+        const checkStyle = item.checked 
+          ? 'bg-amber-500 text-white border-amber-500' 
+          : 'border-slate-300 bg-slate-50 group-hover:border-amber-400';
+
+        const txtStyle = item.checked 
+          ? 'line-through text-slate-400' 
+          : 'text-slate-700 font-bold';
+
+        div.innerHTML = `
+          <div class="mt-0.5 w-5 h-5 rounded-lg border flex items-center justify-center flex-shrink-0 transition-all-300 ${checkStyle}">
+            ${item.checked ? '✓' : ''}
+          </div>
+          <span class="text-xs select-none leading-relaxed transition-all-300 ${txtStyle}">
+            ${item.text}
+          </span>
+        `;
+        listContainer.appendChild(div);
+      });
+
+      // Percent calculation
+      const done = checklistData.filter(i => i.checked).length;
+      const pct = Math.round((done / checklistData.length) * 100);
+
+      document.getElementById('top-progress-bar').style.width = `${pct}%`;
+      document.getElementById('top-progress-percent').innerText = `${pct}%`;
+      document.getElementById('checklist-score').innerText = `${done} / ${checklistData.length} 개 완료`;
+    }
+
+    function toggleCheck(id) {
+      checklistData = checklistData.map(c => c.id === id ? { ...c, checked: !c.checked } : c);
+      renderChecklist();
+    }
+
+    // --- PROFILE PORTFOLIO CORE ---
+    function renderProfile() {
+      // Set texts
+      document.getElementById('top-user-name').innerText = profileState.name;
+      document.getElementById('side-username').innerText = profileState.name;
+      document.getElementById('side-avatar-box').innerText = profileState.name[0];
+      document.getElementById('side-userrole').innerText = profileState.role;
+      document.getElementById('side-philosophy').innerText = `"${profileState.philosophy}"`;
+      document.getElementById('side-useremail').innerText = profileState.email;
+      document.getElementById('side-userphone').innerText = profileState.phone;
+      document.getElementById('side-userlocation').innerText = profileState.location;
+
+      document.getElementById('profile-banner-name').innerText = profileState.name;
+      document.getElementById('profile-banner-loc').innerText = profileState.location;
+      document.getElementById('profile-banner-title').innerText = profileState.title;
+      document.getElementById('profile-banner-phil').innerText = `"${profileState.philosophy}"`;
+
+      // Render skill badges
+      const skillsContainer = document.getElementById('profile-skills-box');
+      skillsContainer.innerHTML = '';
+      profileState.skills.forEach(skill => {
+        const badge = document.createElement('span');
+        badge.className = 'bg-slate-100 text-slate-800 text-xs font-black px-3 py-1.5 rounded-xl border border-slate-200';
+        badge.innerText = `⚡ ${skill}`;
+        skillsContainer.appendChild(badge);
+      });
+
+      // Render certs
+      const certsContainer = document.getElementById('profile-certs-box');
+      certsContainer.innerHTML = '';
+      profileState.certifications.forEach(cert => {
+        const box = document.createElement('div');
+        box.className = 'flex items-center gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100';
+        box.innerHTML = `
+          <span class="text-xl">🏆</span>
+          <div>
+            <p class="text-xs font-black text-slate-900">${cert.name}</p>
+            <p class="text-[10px] text-slate-500 font-bold mt-0.5">발급: ${cert.issuer}</p>
+          </div>
+        `;
+        certsContainer.appendChild(box);
+      });
+
+      // Render timeline
+      const timelineBox = document.getElementById('profile-timeline-box');
+      timelineBox.innerHTML = '';
+      profileState.careers.forEach(career => {
+        const div = document.createElement('div');
+        div.className = 'relative group';
+        div.innerHTML = `
+          <div class="absolute -left-10 top-1.5 w-7 h-7 rounded-full bg-white border-2 border-yellow-400 flex items-center justify-center text-xs shadow-sm group-hover:bg-yellow-400 group-hover:text-slate-950 transition-all-300">
+            🚧
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h5 class="font-black text-slate-950 text-base group-hover:text-amber-600 transition-all-300">${career.project}</h5>
+              <span class="bg-slate-100 text-slate-600 text-[10px] font-black px-2.5 py-1 rounded-full border border-slate-200/60 w-fit">
+                ${career.period}
+              </span>
+            </div>
+            <p class="text-xs font-black text-amber-600">${career.company}</p>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed pt-1.5">${career.task}</p>
+          </div>
+        `;
+        timelineBox.appendChild(div);
+      });
+    }
+
+    function toggleProfileEditForm(show) {
+      const editBlock = document.getElementById('profile-edit-block');
+      if (show) {
+        editBlock.classList.remove('hidden');
+        // Load initial values
+        document.getElementById('edit-name').value = profileState.name;
+        document.getElementById('edit-role').value = profileState.role;
+        document.getElementById('edit-title').value = profileState.title;
+        document.getElementById('edit-email').value = profileState.email;
+        document.getElementById('edit-phone').value = profileState.phone;
+        document.getElementById('edit-location').value = profileState.location;
+        document.getElementById('edit-philosophy').value = profileState.philosophy;
+        document.getElementById('edit-skills').value = profileState.skills.join(', ');
+        
+        editBlock.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        editBlock.classList.add('hidden');
+      }
+    }
+
+    function focusEditProfile() {
+      toggleProfileEditForm(true);
+    }
+
+    function submitProfileEdit() {
+      profileState.name = document.getElementById('edit-name').value;
+      profileState.role = document.getElementById('edit-role').value;
+      profileState.title = document.getElementById('edit-title').value;
+      profileState.email = document.getElementById('edit-email').value;
+      profileState.phone = document.getElementById('edit-phone').value;
+      profileState.location = document.getElementById('edit-location').value;
+      profileState.philosophy = document.getElementById('edit-philosophy').value;
+
+      const rawSkills = document.getElementById('edit-skills').value;
+      profileState.skills = rawSkills.split(',').map(s => s.trim()).filter(s => s.length > 0);
+
+      renderProfile();
+      toggleProfileEditForm(false);
+      triggerToast("프로필 인물 카드 정보가 완벽히 수정 반영되었습니다!");
+    }
+
+    // --- LAWS (법령) CORE ---
+    function renderLaws() {
+      const listContainer = document.getElementById('laws-results-box');
+      listContainer.innerHTML = '';
+
+      const query = document.getElementById('law-search').value.toLowerCase();
+
+      const filtered = lawsData.filter(law => {
+        const matchCategory = activeLawCategory === '전체' || law.category === activeLawCategory;
+        const matchSearch = law.title.toLowerCase().includes(query) || 
+                            law.summary.toLowerCase().includes(query) || 
+                            law.keyPoints.some(pt => pt.toLowerCase().includes(query));
+        return matchCategory && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white rounded-3xl p-12 text-center border border-slate-200">
+            <p class="text-4xl mb-3">🔍</p>
+            <p class="text-slate-800 font-black">매칭되는 실무 준수 법률 데이터가 없습니다.</p>
+            <p class="text-xs text-slate-400 mt-1">상단의 카테고리를 확인하거나 다른 키워드로 탐색해보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(law => {
+        const div = document.createElement('div');
+        div.className = 'bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 hover:border-amber-400/50 hover:shadow-lg transition-all duration-300 relative overflow-hidden';
+        
+        let pointList = '';
+        law.keyPoints.forEach(pt => {
+          pointList += `
+            <li class="flex items-start gap-2 text-xs text-slate-700 font-medium">
+              <span class="text-emerald-500 font-black">✓</span>
+              <span>${pt}</span>
+            </li>
+          `;
+        });
+
+        div.innerHTML = `
+          <span class="absolute top-0 right-0 bg-slate-950 text-yellow-400 text-[9px] font-black px-4 py-1.5 rounded-bl-2xl tracking-wider">
+            ${law.category}
+          </span>
+          <h4 class="text-base sm:text-lg font-black text-slate-950 pr-16">${law.title}</h4>
+          <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed bg-slate-50 p-3.5 rounded-2xl border border-slate-100 font-medium">
+            ${law.summary}
+          </p>
+          <div class="mt-4 space-y-2">
+            <span class="text-[11px] font-black text-amber-600 flex items-center gap-1.5">
+              <span>📌</span> 관리자 실무 점검 조항 및 의무:
+            </span>
+            <ul class="space-y-1.5 pl-0.5">${pointList}</ul>
+          </div>
+        `;
+        listContainer.appendChild(div);
+      });
+    }
+
+    function filterLawCat(catName) {
+      activeLawCategory = catName;
+
+      document.querySelectorAll('.law-filter-btn').forEach(btn => {
+        btn.className = 'law-filter-btn text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all duration-300';
+      });
+
+      event.currentTarget.className = 'law-filter-btn text-xs font-black px-3.5 py-2 rounded-xl border transition-all duration-300 bg-slate-950 text-yellow-400 border-slate-950 shadow-md';
+      renderLaws();
+    }
+
+    function triggerLawSearch() {
+      renderLaws();
+    }
+
+
+    // --- SHARED BOARD (자료공유게시판) CORE ---
+    function renderShared() {
+      const container = document.getElementById('shared-list-box');
+      container.innerHTML = '';
+
+      sharedPosts.forEach(post => {
+        const div = document.createElement('div');
+        div.className = 'bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 flex flex-col justify-between hover:shadow-lg transition-all duration-300';
+        div.innerHTML = `
+          <div>
+            <div class="flex justify-between items-center mb-3">
+              <span class="bg-amber-100 text-amber-850 text-[10px] font-black px-2.5 py-1 rounded-full border border-amber-200/60">
+                ${post.category}
+              </span>
+              <span class="text-[10px] font-bold text-slate-400">${post.date}</span>
+            </div>
+            <h4 onclick="openSharedDetail(${post.id})" class="text-base font-black text-slate-950 hover:text-amber-600 cursor-pointer line-clamp-1 transition-colors">
+              ${post.title}
+            </h4>
+            <p class="text-xs text-slate-500 mt-2.5 leading-relaxed line-clamp-3">
+              ${post.description}
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-bold">작성자: <strong class="text-slate-700">${post.author}</strong></span>
+            <div class="flex items-center gap-3">
+              <span class="text-[11px] text-slate-400 font-bold">다운: <strong class="text-slate-800">${post.downloads}</strong>회</span>
+              <button onclick="triggerDownload(${post.id}, event)" class="bg-slate-900 hover:bg-slate-800 text-white font-black text-[10px] py-1.5 px-3 rounded-lg transition">
+                다운로드
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function toggleSharedForm(show) {
+      if (show) {
+        document.getElementById('shared-main-view').classList.add('hidden');
+        document.getElementById('shared-detail-view').classList.add('hidden');
+        document.getElementById('shared-upload-view').classList.remove('hidden');
+      } else {
+        document.getElementById('shared-upload-view').classList.add('hidden');
+        document.getElementById('shared-main-view').classList.remove('hidden');
+      }
+    }
+
+    function openSharedDetail(id) {
+      const post = sharedPosts.find(p => p.id === id);
+      if (!post) return;
+
+      currentSharedDetailPost = post;
+
+      document.getElementById('shared-det-title').innerText = post.title;
+      document.getElementById('shared-det-cat').innerText = post.category;
+      document.getElementById('shared-det-author').innerText = post.author;
+      document.getElementById('shared-det-date').innerText = post.date;
+      document.getElementById('shared-det-downloads').innerText = post.downloads;
+      document.getElementById('shared-det-content').innerText = post.content;
+
+      // Event hook for detail view download button
+      document.getElementById('shared-det-dl-btn').onclick = (e) => triggerDownload(post.id, e);
+
+      document.getElementById('shared-main-view').classList.add('hidden');
+      document.getElementById('shared-upload-view').classList.add('hidden');
+      document.getElementById('shared-detail-view').classList.remove('hidden');
+    }
+
+    function closeSharedDetail() {
+      document.getElementById('shared-detail-view').classList.add('hidden');
+      document.getElementById('shared-main-view').classList.remove('hidden');
+      currentSharedDetailPost = null;
+    }
+
+    function triggerDownload(id, event) {
+      if (event) event.stopPropagation();
+
+      sharedPosts = sharedPosts.map(p => {
+        if (p.id === id) {
+          const dlVal = p.downloads + 1;
+          if (currentSharedDetailPost && currentSharedDetailPost.id === id) {
+            document.getElementById('shared-det-downloads').innerText = dlVal;
+          }
+          return { ...p, downloads: dlVal };
+        }
+        return p;
+      });
+
+      renderShared();
+      triggerToast("가상 수급용 실무 서식 패키지가 무사히 다운로드 폴더에 보관되었습니다!");
+    }
+
+    function submitSharedPost() {
+      const title = document.getElementById('add-sh-title').value;
+      const cat = document.getElementById('add-sh-cat').value;
+      const desc = document.getElementById('add-sh-desc').value;
+      const content = document.getElementById('add-sh-content').value;
+
+      if (!title || !content) {
+        triggerToast("자료 제목과 본문 사용지침은 반드시 작성하셔야 합니다.");
+        return;
+      }
+
+      const freshPost = {
+        id: Date.now(),
+        title,
+        category: cat,
+        description: desc || "별도 요약 가이드가 없는 업로드 자료입니다.",
+        content,
+        author: profileState.name,
+        date: new Date().toISOString().split('T')[0],
+        downloads: 0
+      };
+
+      sharedPosts.unshift(freshPost);
+      renderShared();
+
+      // Clean input values
+      document.getElementById('add-sh-title').value = '';
+      document.getElementById('add-sh-desc').value = '';
+      document.getElementById('add-sh-content').value = '';
+
+      toggleSharedForm(false);
+      triggerToast("귀중한 안전 실무 문서가 성공적으로 업로드 배포되었습니다!");
+    }
+
+
+    // --- FREE BOARD (자유소통게시판) CORE ---
+    function renderFree() {
+      const container = document.getElementById('free-list-box');
+      container.innerHTML = '';
+
+      freePosts.forEach(post => {
+        const div = document.createElement('div');
+        div.className = 'bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 hover:border-slate-350 hover:shadow-lg transition-all duration-300';
+        div.innerHTML = `
+          <div class="flex justify-between items-start gap-4">
+            <h4 onclick="openFreeDetail(${post.id})" class="text-base sm:text-lg font-black text-slate-950 hover:text-amber-600 cursor-pointer leading-snug line-clamp-1 transition-colors">
+              ${post.title}
+            </h4>
+            <span class="text-[10px] font-bold text-slate-400 flex-shrink-0">${post.date}</span>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed line-clamp-2">
+            ${post.content}
+          </p>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex justify-between items-center text-xs">
+            <span class="text-slate-400 font-bold">작성: <strong class="text-slate-700">${post.author}</strong></span>
+            <div class="flex items-center gap-4 text-slate-500 font-bold">
+              <button onclick="likeFreePost(${post.id}, event)" class="hover:text-rose-500 flex items-center gap-1 transition-colors">
+                <span>❤️</span> 공감 ${post.likes}
+              </button>
+              <button onclick="openFreeDetail(${post.id})" class="hover:text-amber-500 flex items-center gap-1 transition-colors">
+                <span>💬</span> 답글 ${post.comments.length}
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function toggleFreeForm(show) {
+      if (show) {
+        document.getElementById('free-main-view').classList.add('hidden');
+        document.getElementById('free-detail-view').classList.add('hidden');
+        document.getElementById('free-upload-view').classList.remove('hidden');
+      } else {
+        document.getElementById('free-upload-view').classList.add('hidden');
+        document.getElementById('free-main-view').classList.remove('hidden');
+      }
+    }
+
+    function openFreeDetail(id) {
+      const post = freePosts.find(p => p.id === id);
+      if (!post) return;
+
+      currentFreeDetailPost = post;
+
+      document.getElementById('free-det-title').innerText = post.title;
+      document.getElementById('free-det-author').innerText = post.author;
+      document.getElementById('free-det-date').innerText = post.date;
+      document.getElementById('free-det-likes').innerText = post.likes;
+      document.getElementById('free-det-content').innerText = post.content;
+
+      document.getElementById('free-det-like-btn').onclick = (e) => likeFreePost(post.id, e);
+
+      renderComments();
+
+      document.getElementById('free-main-view').classList.add('hidden');
+      document.getElementById('free-upload-view').classList.add('hidden');
+      document.getElementById('free-detail-view').classList.remove('hidden');
+    }
+
+    function closeFreeDetail() {
+      document.getElementById('free-detail-view').classList.add('hidden');
+      document.getElementById('free-main-view').classList.remove('hidden');
+      currentFreeDetailPost = null;
+    }
+
+    function likeFreePost(id, event) {
+      if (event) event.stopPropagation();
+
+      freePosts = freePosts.map(p => {
+        if (p.id === id) {
+          const lVal = p.likes + 1;
+          if (currentFreeDetailPost && currentFreeDetailPost.id === id) {
+            document.getElementById('free-det-likes').innerText = lVal;
+          }
+          return { ...p, likes: lVal };
+        }
+        return p;
+      });
+
+      renderFree();
+      triggerToast("소통글 추천 공감을 보냈습니다!");
+    }
+
+    function renderComments() {
+      const container = document.getElementById('free-det-comments-container');
+      container.innerHTML = '';
+
+      if (!currentFreeDetailPost) return;
+
+      document.getElementById('free-det-comment-count').innerText = currentFreeDetailPost.comments.length;
+
+      if (currentFreeDetailPost.comments.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic">등록된 댓글 교류가 없습니다. 동료 현장 관리자에게 첫 격려 댓글을 써보세요.</p>`;
+        return;
+      }
+
+      currentFreeDetailPost.comments.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'bg-slate-50 p-3 rounded-2xl border border-slate-100 text-xs sm:text-sm';
+        div.innerHTML = `
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-extrabold text-slate-800">${c.author}</span>
+            <span class="text-[9px] text-slate-400 font-bold">${c.date}</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed font-medium">${c.text}</p>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function submitComment() {
+      const input = document.getElementById('comment-add-input');
+      const val = input.value.trim();
+
+      if (!val || !currentFreeDetailPost) return;
+
+      const freshC = {
+        author: "익명관리자",
+        date: new Date().toISOString().split('T')[0],
+        text: val
+      };
+
+      freePosts = freePosts.map(p => {
+        if (p.id === currentFreeDetailPost.id) {
+          const updatedC = [...p.comments, freshC];
+          currentFreeDetailPost.comments = updatedC;
+          return { ...p, comments: updatedC };
+        }
+        return p;
+      });
+
+      input.value = '';
+      renderComments();
+      renderFree();
+      triggerToast("댓글이 무사히 기재 완료되었습니다!");
+    }
+
+    function submitFreePost() {
+      const author = document.getElementById('add-fr-author').value || '익명관리자';
+      const title = document.getElementById('add-fr-title').value;
+      const content = document.getElementById('add-fr-content').value;
+
+      if (!title || !content) {
+        triggerToast("소통용 글제목과 수다 본문 내용은 필수 기입 요건입니다.");
+        return;
+      }
+
+      const freshPost = {
+        id: Date.now(),
+        title,
+        content,
+        author,
+        date: new Date().toISOString().split('T')[0],
+        likes: 0,
+        comments: []
+      };
+
+      freePosts.unshift(freshPost);
+      renderFree();
+
+      // Clean inputs
+      document.getElementById('add-fr-title').value = '';
+      document.getElementById('add-fr-content').value = '';
+
+      toggleFreeForm(false);
+      triggerToast("안전 소통방에 귀하의 현장 일상이 업로드되었습니다!");
+    }
+
+
+    // --- ON INITIALIZE RUNNER ---
+    window.onload = function() {
+      renderChecklist();
+      renderProfile();
+      renderLaws();
+      renderShared();
+      renderFree();
+    };
+
+  </script>
+</body>
+</html>
+
